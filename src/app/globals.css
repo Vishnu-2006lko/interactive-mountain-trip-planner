@@ -73,7 +73,6 @@ body {
   background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
-  overflow-x: hidden;
   transition: background-color 0.28s ease, color 0.28s ease;
 }
 
@@ -133,6 +132,33 @@ body {
     linear-gradient(180deg, rgba(12, 14, 18, 0.55) 0%, rgba(12, 14, 18, 0.18) 40%, rgba(10, 12, 15, 0.62) 100%),
     radial-gradient(80% 60% at 50% 40%, transparent 0%, rgba(8, 10, 12, 0.45) 100%);
 }
+
+.is-scrolling .glass,
+.is-scrolling .glass-strong,
+.is-scrolling .chip,
+.is-scrolling .header-pill,
+.is-scrolling .btn-ghost,
+.is-scrolling .seg,
+.is-scrolling .seg-pill,
+.is-scrolling .leaflet-tooltip.route-tip,
+.is-scrolling .pp-popup .leaflet-popup-content-wrapper,
+.is-scrolling .map-shell .leaflet-control-attribution {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.is-scrolling .snowflake,
+.is-scrolling .pm--from .pm-dot,
+.is-scrolling .pm--to .pm-dot,
+.is-scrolling .route-line--train,
+.is-scrolling .route-line--bus,
+.is-scrolling .route-line--lastmile,
+.is-scrolling .reveal,
+.is-scrolling .toast,
+.is-scrolling .seg-glint {
+  animation-play-state: paused;
+}
+
 /* gentle falling snow */
 .snowflake {
   position: absolute;
@@ -753,24 +779,29 @@ body {
     display: none;
   }
   .header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
     gap: 4px;
   }
   .header-nav {
     grid-column: 1 / -1;
+    grid-row: 2;
     order: 0;
+    min-width: 0;
   }
   .header-nav .seg {
     box-sizing: border-box;
-  }
-  .header-nav .seg {
     display: flex;
     width: 100%;
+    min-width: 0;
   }
   .header-nav .seg-btn {
-    flex: 1;
+    flex: 1 1 0;
     justify-content: center;
     min-width: 0;
-    padding-inline: 0.35rem;
+    padding-inline: clamp(0.2rem, 2.2vw, 0.35rem);
+    font-size: clamp(0.65rem, 3vw, 0.74rem);
   }
   .region-tabs {
     display: flex;

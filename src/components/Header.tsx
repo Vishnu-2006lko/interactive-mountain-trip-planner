@@ -71,7 +71,26 @@ function LogoMark() {
   );
 }
 
-export default function Header({ active, onNav }: { active: SectionId; onNav: (id: SectionId) => void }) {
+export default function Header({ onNav }: { onNav: (id: SectionId) => void }) {
+  const [active, setActive] = useState<SectionId>("plan");
+
+  useEffect(() => {
+    const ids: SectionId[] = ["plan", "route", "explore", "saved"];
+    const sections = ids.map((id) => document.getElementById(id)).filter((section): section is HTMLElement => !!section);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(visible.target.id as SectionId);
+      },
+      { rootMargin: "-38% 0px -52% 0px", threshold: [0, 0.2, 0.6] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header className="sticky top-0 z-40">
       <div aria-hidden className="header-fade pointer-events-none absolute inset-x-0 top-0 h-[86px]" />

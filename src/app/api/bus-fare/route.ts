@@ -183,8 +183,15 @@ export async function GET(request: Request) {
     return NextResponse.json(unavailable(operatorPortal, redBusUrl));
   } catch (error) {
     console.warn("Public bus fare lookup failed", error);
+    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
     return NextResponse.json(
-      unavailable(operatorPortal, redBusUrl, "The public fare page could not be reached. The ticket amount in the planner remains an estimate."),
+      unavailable(
+        operatorPortal,
+        redBusUrl,
+        timedOut
+          ? "The public fare page timed out. The ticket amount in the planner remains an estimate."
+          : "The public fare page could not be reached. The ticket amount in the planner remains an estimate.",
+      ),
     );
   }
 }

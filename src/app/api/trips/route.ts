@@ -12,7 +12,10 @@ export async function GET() {
     return NextResponse.json({ trips });
   } catch (err) {
     console.error("GET /api/trips failed", err);
-    return NextResponse.json({ error: "Could not load saved trips" }, { status: 500 });
+    return NextResponse.json(
+      { trips: [], notice: "Saved trips are temporarily unavailable because the database is not reachable." },
+      { status: 200 },
+    );
   }
 }
 
@@ -72,6 +75,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ trip }, { status: 201 });
   } catch (err) {
     console.error("POST /api/trips failed", err);
-    return NextResponse.json({ error: "Could not save trip" }, { status: 500 });
+    return NextResponse.json({ error: "Could not save trip because the database is temporarily unavailable." }, { status: 503 });
   }
 }

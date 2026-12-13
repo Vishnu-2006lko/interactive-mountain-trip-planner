@@ -5,7 +5,7 @@ import { ArrowRight, MountainSnow, Snowflake, TrainFront } from "lucide-react";
 import Scenery from "./Scenery";
 import CursorAura from "./CursorAura";
 import ClickEffects from "./ClickEffects";
-import Header, { type SectionId } from "./Header";
+import Header from "./Header";
 import SearchBar from "./SearchBar";
 import MapPanel from "./MapPanel";
 import RouteTimeline from "./RouteTimeline";
@@ -58,7 +58,6 @@ export default function PlannerApp({ searchParams }: { searchParams: SearchParam
   const [planRequest, setPlanRequest] = useState<PlanRequestState>({ key: "", status: "loading" });
   const [mapMode, setMapMode] = useState<MapMode>("satellite");
   const [pickRole, setPickRole] = useState<PickRole>("to");
-  const [section, setSection] = useState<SectionId>("plan");
   const [trips, setTrips] = useState<SavedTripDTO[]>([]);
   const [tripsLoading, setTripsLoading] = useState(true);
   const [tripsError, setTripsError] = useState<string | null>(null);
@@ -164,19 +163,24 @@ export default function PlannerApp({ searchParams }: { searchParams: SearchParam
     };
   }, []);
 
-  /* active section for the header tabs */
   useEffect(() => {
-    const ids: SectionId[] = ["plan", "route", "explore", "saved"];
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (vis) setSection(vis.target.id as SectionId);
-      },
-      { rootMargin: "-38% 0px -52% 0px", threshold: [0, 0.2, 0.6] },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const root = document.documentElement;
+    let idleTimer: number | undefined;
+    const onScroll = () => {
+      root.classList.add("is-scrolling");
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        root.classList.remove("is-scrolling");
+        idleTimer = undefined;
+      }, 140);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      root.classList.remove("is-scrolling");
+    };
   }, []);
 
   const scrollTo = useCallback((id: string, block: "start" | "center" = "start") => {
@@ -189,41 +193,8 @@ export default function PlannerApp({ searchParams }: { searchParams: SearchParam
       0,
       window.scrollY + rect.top - (block === "center" ? (window.innerHeight - rect.height) / 2 : scrollMargin),
     );
-    const startY = window.scrollY;
-    const distance = targetY - startY;
-    if (Math.abs(distance) < 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.scrollTo({ top: targetY, behavior: "instant" });
-      return;
-    }
-
-    const duration = Math.min(560, Math.max(280, Math.abs(distance) * 0.36));
-    const startedAt = performance.now();
-    let raf = 0;
-    const cleanup = () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("wheel", interrupt);
-      window.removeEventListener("touchstart", interrupt);
-      window.removeEventListener("pointerdown", interrupt);
-      window.removeEventListener("keydown", interrupt);
-    };
-    const interrupt = () => cleanup();
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - (1 - progress) ** 3;
-      window.scrollTo({ top: startY + distance * eased, behavior: "instant" });
-      if (progress < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        raf = 0;
-        cleanup();
-      }
-    };
-
-    window.addEventListener("wheel", interrupt, { passive: true });
-    window.addEventListener("touchstart", interrupt, { passive: true });
-    window.addEventListener("pointerdown", interrupt, { passive: true });
-    window.addEventListener("keydown", interrupt);
-    raf = requestAnimationFrame(tick);
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    window.scrollTo({ top: targetY, behavior });
   }, []);
 
   const handlePick = useCallback(
@@ -309,9 +280,7 @@ export default function PlannerApp({ searchParams }: { searchParams: SearchParam
 
       <div className="relative z-[2]">
         <Header
-          active={section}
           onNav={(id) => {
-            setSection(id);
             scrollTo(id);
           }}
         />

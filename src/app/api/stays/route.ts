@@ -178,7 +178,17 @@ export async function GET(request: Request) {
 
     if (!response.ok) {
       console.error("OpenStreetMap stay search failed with status:", response.status);
-      return Response.json({ error: "Nearby OpenStreetMap listings are temporarily unavailable. Please try again shortly." }, { status: 502 });
+      return Response.json(
+        {
+          stays: [],
+          foodPlaces: [],
+          notice: "Nearby listing data is temporarily unavailable.",
+        },
+        {
+          status: 200,
+          headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" },
+        },
+      );
     }
 
     const data: unknown = await response.json();
@@ -205,6 +215,16 @@ export async function GET(request: Request) {
     return Response.json({ stays, foodPlaces });
   } catch (error) {
     console.error("OpenStreetMap stay search failed:", error);
-    return Response.json({ error: "Nearby OpenStreetMap listings are temporarily unavailable. Please try again shortly." }, { status: 502 });
+    return Response.json(
+      {
+        stays: [],
+        foodPlaces: [],
+        notice: "Nearby listing data is temporarily unavailable.",
+      },
+      {
+        status: 200,
+        headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" },
+      },
+    );
   }
 }
